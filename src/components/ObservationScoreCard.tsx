@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import showersData from "../data/showers.json";
+import { isActive, observingTarget } from "../lib/showers";
+import { siteDate, siteZone } from "../lib/zone";
 import { assessNight, formatDateTime, moonAltitudeAt, moonIlluminatedFraction } from "../lib/astro";
 import { fetchForecast } from "../lib/weather";
 import { useLocation } from "../context/LocationContext";
-import type { HourlyPoint, Shower } from "../types";
+import type { HourlyPoint } from "../types";
 import { localizedName, type Locale } from "../lib/locale";
 
-const showers = showersData as Shower[];
 
 function clamp(value: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, value));
@@ -26,12 +26,13 @@ function localDateKey(date: Date): string {
 
 function tonightCloud(points: HourlyPoint[], now: Date): number {
   const today = localDateKey(now);
+  const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   const currentHour = now.getHours();
   const tonight = points.filter((point) => {
-    if (!point.time.startsWith(today)) return false;
     const hour = Number(point.time.slice(11, 13));
-    return hour >= currentHour || hour < 6;
-  }).slice(0, 12);
+    if (currentHour < 6) return point.time.startsWith(today) && hour >= currentHour && hour < 6;
+    return (point.time.startsWith(today) && hour >= Math.max(currentHour, 18)) || (point.time.startsWith(tomorrow) && hour < 6);
+  });
   if (tonight.length === 0) return 50;
   return tonight.reduce((sum, point) => sum + point.cloudCover, 0) / tonight.length;
 }
@@ -44,15 +45,10 @@ export default function ObservationScoreCard() {
   const [cloud, setCloud] = useState<number | null>(null);
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const zone = siteZone(location);
   const now = useMemo(() => new Date(), []);
-  const shower = useMemo(() => {
-    const timestamp = now.getTime();
-    return showers.find((item) => {
-      const start = new Date(`${item.activeStart}T00:00:00`).getTime();
-      const end = new Date(`${item.activeEnd}T23:59:59`).getTime();
-      return timestamp >= start && timestamp <= end;
-    }) ?? showers.find((item) => new Date(item.peakUTC).getTime() > timestamp) ?? showers[showers.length - 1];
-  }, [now]);
+  const shower = observingTarget(now.getTime());
+  const active = isActive(shower, now.getTime());
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +58,7 @@ export default function ObservationScoreCard() {
     fetchForecast(location.lat, location.lng)
       .then((forecast) => {
         if (!cancelled) {
-          setCloud(tonightCloud(forecast.points, new Date()));
+          setCloud(tonightCloud(forecast.points, siteDate(new Date(), zone)));
           setFetchedAt(forecast.fetchedAt);
         }
       })
@@ -72,12 +68,13 @@ export default function ObservationScoreCard() {
     return () => {
       cancelled = true;
     };
-  }, [location.lat, location.lng]);
+  }, [location.lat, location.lng, zone]);
 
   const assessment = useMemo(() => {
     const cloudPct = cloud ?? 50;
-    const result = assessNight(shower, location.lat, location.lng, now, location.bortleClass, cloudPct);
-    const best = result;
+    const night = siteDate(now, zone);
+    if (night.getHours() < 6) night.setDate(night.getDate() - 1);
+    const best = active ? assessNight(shower, location.lat, location.lng, night, location.bortleClass, cloudPct, zone) : null;
     const moonFraction = moonIlluminatedFraction(best ? new Date(best.bestTime) : now);
     const moonUp = moonAltitudeAt(best ? new Date(best.bestTime) : now, location.lat, location.lng) > 0;
     const cloudScore = 100 - cloudPct;
@@ -86,7 +83,7 @@ export default function ObservationScoreCard() {
     const lightScore = clamp(((9 - location.bortleClass) / 8) * 100);
     const score = Math.round(cloudScore * 0.4 + moonScore * 0.25 + radiantScore * 0.25 + lightScore * 0.1);
     return { best, cloudPct, moonFraction, moonUp, score };
-  }, [cloud, location, now, shower]);
+  }, [active, cloud, location, now, shower, zone]);
 
   const scoreClass = assessment.score >= 70 ? "score-good" : assessment.score >= 45 ? "score-mid" : "score-bad";
   const verdictKey = assessment.score >= 70 ? "good" : assessment.score >= 45 ? "mid" : "bad";
@@ -98,19 +95,19 @@ export default function ObservationScoreCard() {
           <p className="hero-eyebrow">{t("home.observationEyebrow")}</p>
           <h2>{t("home.observationTitle")}</h2>
           <p className="muted">
-            {t("home.observationBasedOn", { shower: localizedName(shower.names, current), location: localizedName(location.name, current) })}
+            {active ? t("home.observationBasedOn", { shower: localizedName(shower.names, current), location: localizedName(location.name, current) }) : localizedName(location.name, current)} · {zone}
           </p>
         </div>
-        <div className="observation-score" aria-label={`${assessment.score}/100`}>
+        {active && <div className="observation-score" aria-label={`${assessment.score}/100`}>
           <strong>{assessment.score}</strong><span>/100</span>
-        </div>
+        </div>}
       </div>
-      <div className="observation-verdict">{t(`home.observationVerdict.${verdictKey}`)}</div>
+      <div className="observation-verdict">{active ? t(`home.observationVerdict.${verdictKey}`) : t("atlas.noActive")}</div>
       <div className="observation-factors">
-        <div><span>{t("home.observationCloud")}</span><strong>{Math.round(assessment.cloudPct)}%</strong></div>
+        <div><span>{t("home.observationCloud")}</span><strong>{cloud == null ? "—" : `${Math.round(assessment.cloudPct)}%`}</strong></div>
         <div><span>{t("home.observationMoon")}</span><strong>{Math.round(assessment.moonFraction * 100)}%</strong></div>
         <div><span>{t("home.observationRadiant")}</span><strong>{assessment.best ? `${Math.round(assessment.best.bestRadiantAlt)}°` : "—"}</strong></div>
-        <div><span>{t("home.observationWindow")}</span><strong>{assessment.best ? formatDateTime(assessment.best.bestTime, current) : "—"}</strong></div>
+        <div><span>{t("home.observationWindow")}</span><strong>{assessment.best ? formatDateTime(assessment.best.bestTime, current, zone) : "—"}</strong></div>
       </div>
       <div className="observation-card-footer">
         <span className="muted">

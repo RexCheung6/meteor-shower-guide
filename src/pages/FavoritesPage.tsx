@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import showersData from "../data/showers.json";
+import { catalogue as showers } from "../lib/showers";
 import darkSitesData from "../data/dark-sites.json";
-import type { DarkSite, Shower } from "../types";
+import type { DarkSite } from "../types";
 import { localizedName, type Locale } from "../lib/locale";
 import { loadFavorites, type Favorites } from "../lib/favorites";
 import FavoriteButton from "../components/FavoriteButton";
 
-const showers = showersData as Shower[];
 const sites = darkSitesData as DarkSite[];
 
 export default function FavoritesPage() {

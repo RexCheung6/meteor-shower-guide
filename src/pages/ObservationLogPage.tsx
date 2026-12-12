@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import showersData from "../data/showers.json";
+import { catalogue as showers, observingTarget } from "../lib/showers";
 import { localizedName, type Locale } from "../lib/locale";
 import { useLocation } from "../context/LocationContext";
 import { loadObservationRecords, removeObservationRecord, saveObservationRecord, type ObservationRecord } from "../lib/observations";
@@ -11,8 +11,7 @@ export default function ObservationLogPage() {
   const { locale } = useParams();
   const current: Locale = locale === "en" ? "en" : "zh";
   const { location } = useLocation();
-  const showers = showersData;
-  const nextShower = useMemo(() => showers.find((shower) => new Date(shower.peakUTC) > new Date()) ?? showers[showers.length - 1], [showers]);
+  const nextShower = useMemo(() => observingTarget(Date.now()), []);
   const [records, setRecords] = useState<ObservationRecord[]>(loadObservationRecords);
   const [showerId, setShowerId] = useState(nextShower.id);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));

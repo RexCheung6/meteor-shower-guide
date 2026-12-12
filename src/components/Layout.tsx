@@ -1,5 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import Glyph from "./Glyph";
+import SourceCredit from "./SourceCredit";
 import { logout } from "../auth";
 import { pathWithLocale, setAppLocale, type Locale } from "../lib/locale";
 import { maybeNotifyUpcomingShower } from "../lib/notifications";
@@ -62,7 +64,7 @@ export default function Layout() {
 
   const switchLocale = () => {
     setAppLocale(other);
-    navigate(pathWithLocale(location.pathname, other));
+    navigate(pathWithLocale(location.pathname, other)+location.search+location.hash);
   };
 
   const handleLogout = () => {
@@ -71,11 +73,11 @@ export default function Layout() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" lang={current}>
       <header className="site-header">
         <Link to={`/${current}`} className="brand">
           <span className="brand-icon" aria-hidden="true">
-            ☄️
+            <Glyph icon="comet" size={28}/>
           </span>
           <span className="brand-name">{t("common.appName")}</span>
         </Link>
@@ -116,7 +118,7 @@ export default function Layout() {
           {t("common.appName")} · {t("common.tagline")}
         </p>
         <p className="footer-data">
-          IMO 2026 Calendar · Open-Meteo · NASA GIBS · astronomy-engine
+          <SourceCredit year="2027"/> · <SourceCredit year="2026" compact/> · Open-Meteo · NASA GIBS · Astronomy Engine
         </p>
       </footer>
     </div>

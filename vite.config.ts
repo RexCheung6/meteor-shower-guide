@@ -12,9 +12,9 @@ export default defineConfig({
       manifest: {
         name: "流星雨观测指南 / Meteor Shower Guide",
         short_name: "流星雨指南",
-        description: "全球流星雨可见性预报、最佳观测点、云量与光污染查询、城市观星技巧",
-        theme_color: "#0b1020",
-        background_color: "#0b1020",
+        description: "第一视角 3D 寻星、2027 流星雨年历、天象观测指南与天气",
+        theme_color: "#060a13",
+        background_color: "#060a13",
         display: "standalone",
         start_url: "/",
         lang: "zh",
@@ -25,7 +25,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,webmanifest}"],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.hostname === "api.open-meteo.com",

@@ -1,11 +1,13 @@
 import { Suspense, lazy, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import showersData from "../data/showers.json";
+import { resolveShower, sampleInstant, peakLabel, yearOf, zhrText } from "../lib/showers";
+import { siteZone } from "../lib/zone";
+import SourceCredit from "../components/SourceCredit";
 import darkSitesData from "../data/dark-sites.json";
 import { CITIES } from "../data/cities";
 import { bestObservingWindow, formatDateTime, nightRateSeries } from "../lib/astro";
-import type { DarkSite, Shower } from "../types";
+import type { DarkSite } from "../types";
 import { localizedName, type Locale } from "../lib/locale";
 import { climateKeyFor, hemisphereOf, isGbaLocation, latBandKey, nearestDarkSites, topDarkSites } from "../lib/cityAdvice";
 import { useLocation } from "../context/LocationContext";
@@ -15,7 +17,6 @@ import FavoriteButton from "../components/FavoriteButton";
 import { downloadICS } from "../lib/calendar";
 
 const MeteorMap = lazy(() => import("../components/MeteorMap"));
-const showers = showersData as Shower[];
 const darkSites = darkSitesData as DarkSite[];
 
 function tierClass(tier: string): string {
@@ -31,8 +32,10 @@ export default function ShowerDetailPage() {
   const { locale, id } = useParams();
   const current: Locale = locale === "en" ? "en" : "zh";
   const navigate = useNavigate();
-  const shower = showers.find((s) => s.id === id);
+  const [params] = useSearchParams();
+  const shower = resolveShower(id, params.get("year"));
   const { location, setLocation } = useLocation();
+  const zone = siteZone(location);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState(false);
 
@@ -83,7 +86,7 @@ export default function ShowerDetailPage() {
     );
   }
 
-  const mapTime = visibility?.best ? new Date(visibility.best.bestTime) : new Date(shower.peakUTC);
+  const mapTime = visibility?.best ? new Date(visibility.best.bestTime) : sampleInstant(shower);
   const mapSites = darkSites.filter((s) => s.showerIds.includes(shower.id) || s.showerIds.includes("all") || s.showerIds.length === 0);
   const globalSites = mapSites.filter((s) => !s.region.zh.includes("粤港澳") && !s.region.zh.includes("香港"));
   const citySites = nearestDarkSites(location, darkSites, 4, 60);
@@ -132,7 +135,7 @@ export default function ShowerDetailPage() {
         >
           {t("shower.viewWeather")}
         </button>
-        <button type="button" className="btn-small" onClick={() => navigate(`/${current}/map?shower=${shower.id}&site=${site.id}`)}>
+        <button type="button" className="btn-small" onClick={() => navigate(`/${current}/map?shower=${shower.id}&year=${yearOf(shower)}&site=${site.id}`)}>
           {t("shower.viewOnMap")}
         </button>
       </div>
@@ -157,7 +160,7 @@ export default function ShowerDetailPage() {
         >
           {t("shower.viewWeather")}
         </button>
-        <button type="button" className="btn-small" onClick={() => navigate(`/${current}/map?shower=${shower.id}&site=${site.id}`)}>
+        <button type="button" className="btn-small" onClick={() => navigate(`/${current}/map?shower=${shower.id}&year=${yearOf(shower)}&site=${site.id}`)}>
           {t("shower.viewOnMap")}
         </button>
       </div>
@@ -167,17 +170,17 @@ export default function ShowerDetailPage() {
   return (
     <div className="page">
       <section className="card">
-        <p className="hero-eyebrow">{t("shower.meteorShower")}</p>
+        <p className="hero-eyebrow">{t("shower.meteorShower")} · {yearOf(shower)}</p>
         <div className="detail-title-row">
           <h1>{localizedName(shower.names, current)}</h1>
           <div className="detail-actions">
             <FavoriteButton type="showers" id={shower.id} />
             <button type="button" className="btn-small" onClick={() => downloadICS({
-              title: `${localizedName(shower.names, current)} ${t("calendar.eventSuffix")}`,
-              start: new Date(shower.peakUTC),
-              description: `${t("calendar.description")} ${localizedName(location.name, current)}`
+              shower,
+              title: `${shower.names[current]} ${t("calendar.eventSuffix")} · ${peakLabel(shower,current)} UTC`,
+              description: `${t("calendar.description")} IMO ${yearOf(shower)} · https://www.imo.net/`
             })}>{t("calendar.addToCalendar")}</button>
-            <button type="button" className="btn-primary" onClick={() => navigate(`/${current}/observe?shower=${shower.id}`)}>{t("observationMode.open")}</button>
+            <button type="button" className="btn-primary" onClick={() => navigate(`/${current}/observe?shower=${shower.id}&year=${yearOf(shower)}`)}>{t("observationMode.open")}</button>
           </div>
         </div>
         <p className="muted">
@@ -192,15 +195,15 @@ export default function ShowerDetailPage() {
           </div>
           <div>
             <dt>{t("shower.peakUtc")}</dt>
-            <dd>{formatDateTime(shower.peakUTC, current, "UTC")} (UTC)</dd>
+            <dd>{peakLabel(shower, current)}</dd>
           </div>
-          <div>
-            <dt>{t("shower.peakLocal")}</dt>
-            <dd>{formatDateTime(shower.peakUTC, current)}</dd>
-          </div>
+          {shower.precision !== "date" && <div>
+            <dt>{t("shower.peakLocal")} · {zone}</dt>
+            <dd>{peakLabel(shower,current,zone)}</dd>
+          </div>}
           <div>
             <dt>{t("shower.zhr")}</dt>
-            <dd>{shower.zhr}</dd>
+            <dd>{zhrText(shower)}</dd>
           </div>
           <div>
             <dt>{t("shower.radiant")}</dt>
@@ -222,6 +225,7 @@ export default function ShowerDetailPage() {
             <dd>{localizedName(shower.notes, current)}</dd>
           </div>
         </dl>
+        <SourceCredit year={yearOf(shower)} page={shower.sourcePage}/>
       </section>
 
       <section className="card">
@@ -246,13 +250,13 @@ export default function ShowerDetailPage() {
       </section>
 
       <section className="card">
-        <h2>{t("shower.bestWindow")}</h2>
+        <h2>{t("shower.bestWindow")} · {zone}</h2><p className="muted">{t("atlas.zhrHint")}</p>
         {visibility?.best ? (
           <div className="window-summary">
             <div className="window-main">
               <span className={tierClass(visibility.best.tier)}>{t(`shower.tier${capital(visibility.best.tier)}`)}</span>
               <p className="window-label">
-                {t("shower.bestTime")}: <strong>{formatDateTime(visibility.best.bestTime, current)}</strong>
+                {t("shower.bestTime")}: <strong>{formatDateTime(visibility.best.bestTime, current,zone)}</strong>
               </p>
               <p className="window-label">
                 {t("shower.radiantAlt")}: <strong>{visibility.best.bestRadiantAlt}°</strong>
@@ -280,7 +284,7 @@ export default function ShowerDetailPage() {
                   {visibility.windows.map((w) => (
                     <tr key={w.nightLabel} className={w.nightLabel === visibility.best?.nightLabel ? "row-best" : ""}>
                       <td>{w.nightLabel}</td>
-                      <td>{formatDateTime(w.bestTime, current)}</td>
+                      <td>{formatDateTime(w.bestTime, current,zone)}</td>
                       <td>{w.bestRadiantAlt}°</td>
                       <td>{w.bestRate}</td>
                       <td>
@@ -294,14 +298,13 @@ export default function ShowerDetailPage() {
             {rateSeries.length > 0 && (
               <div className="chart-block">
                 <h3>{t("shower.hourlyChart")}</h3>
-                <RateChart points={rateSeries} />
+                <RateChart points={rateSeries} zone={zone} />
               </div>
             )}
           </div>
         ) : (
           <p className="muted">
-            {t("shower.bestWindowNone")}（{t("shower.radiantAlt")}: {visibility?.radiantAltAtPeak ?? "—"}° · {t("shower.moonIllum")}:{" "}
-            {Math.round((visibility?.moonIllumAtPeak ?? 0) * 100)}%）
+            {t("shower.bestWindowNone")}
           </p>
         )}
       </section>

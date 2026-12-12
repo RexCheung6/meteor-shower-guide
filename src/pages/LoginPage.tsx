@@ -1,25 +1,36 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Navigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { hasAccount, isLoggedIn, login, register } from "../auth";
+
+import SkyAtlas from "../components/SkyAtlas";
+import Glyph from "../components/Glyph";
 
 type Mode = "register" | "login";
 
 export default function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { locale } = useParams();
-  const navigate = useNavigate();
+  const current = locale === "en" ? "en" : "zh";
+  const route = useLocation();
+  const modal = useRef<HTMLDialogElement>(null);
+  const [destination, setDestination] = useState<string>(route.state?.next || "");
+  useEffect(() => {
+    void i18n.changeLanguage(current);
+    document.documentElement.lang = current;
+    if (route.state?.next) modal.current?.showModal();
+  }, [current, i18n, route.state]);
+  const enter = (path?: string) => {
+    setDestination(path?.slice(3) ?? "");
+    modal.current?.showModal();
+  };
   const [mode, setMode] = useState<Mode>(() => (hasAccount() ? "login" : "register"));
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (isLoggedIn()) navigate(`/${locale}`, { replace: true });
-  }, [locale, navigate]);
-
-  if (isLoggedIn()) return <Navigate to={`/${locale}`} replace />;
+  if (isLoggedIn()) return <Navigate to={`/${current}${destination}`} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -39,20 +50,31 @@ export default function LoginPage() {
       } else {
         await login(username.trim(), password);
       }
-      navigate(`/${locale}`, { replace: true });
+      // Completing the pending state triggers the single declarative redirect above.
     } catch (err) {
-      setError(err instanceof Error && err.message === "account-exists" ? t("login.accountExists") : t("login.invalidCredentials"));
+      setError(
+        err instanceof Error && err.message === "account-exists" ? t("login.accountExists") : t("login.invalidCredentials")
+      );
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        <div className="login-logo" aria-hidden="true">
-          ☄️
-        </div>
+    <>
+      <SkyAtlas locale={current} onPlan={() => enter()} onLogin={enter} />
+      <dialog
+        ref={modal}
+        className="atlas-dialog login-card"
+        onClose={() => {
+          setError(null);
+          setPassword("");
+        }}
+      >
+        <button className="close-login" aria-label={t("login.backHome")} onClick={() => modal.current?.close()}>
+          <Glyph icon="close" />
+        </button>
+        <Glyph icon="comet" size={38} />
         <h1>{t("login.welcome")}</h1>
         <h2>{mode === "register" ? t("login.registerTitle") : t("login.loginTitle")}</h2>
         <p className="login-hint">{mode === "register" ? t("login.createHint") : ""}</p>
@@ -79,7 +101,11 @@ export default function LoginPage() {
               minLength={6}
             />
           </label>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? t("common.loading") : mode === "register" ? t("login.submitRegister") : t("login.submitLogin")}
           </button>
@@ -95,7 +121,7 @@ export default function LoginPage() {
           {mode === "register" ? t("login.loginTitle") : t("login.registerTitle")}
         </button>
         <p className="login-note">{t("login.localNote")}</p>
-      </div>
-    </div>
+      </dialog>
+    </>
   );
 }

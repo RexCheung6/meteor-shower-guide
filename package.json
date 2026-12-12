@@ -12,6 +12,7 @@
     "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
+    "@photostructure/tz-lookup": "^11.8.0",
     "astronomy-engine": "^2.1.19",
     "i18next": "^26.3.6",
     "leaflet": "^1.9.4",

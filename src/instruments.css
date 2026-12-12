@@ -1,0 +1,275 @@
+/* Mobile-first sky controls and time ribbon overrides */
+.nocturne .sky-toolbar button, .nocturne .camera-buttons button, .nocturne .sky-hud h2 button:last-child {
+  color:#edf2fb; background:#080e1d91; border-color:#bfceed54;
+}
+.nocturne .sky-toolbar button:hover, .nocturne .camera-buttons button:hover { background:#273950db; color:white; }
+.nocturne .camera-buttons button[aria-pressed=true]:hover { background:#ffdfab; color:#191826; }
+.nocturne .sky-hud {
+  background:linear-gradient(139deg,#182339d9,#080f1ef5);
+  box-shadow:0 15px 70px #03061165, inset 0 1px 0 #fff1;
+  border-color:#d1d7e24f; width:min(385px,39vw); border-radius:20px;
+  max-height:calc(100dvh - 115px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow:auto;
+  scrollbar-width:thin; overscroll-behavior:contain;
+}
+.nocturne .sky-hud h2 { font:500 26px/1.3 var(--display); letter-spacing:.03em; }
+.nocturne .sky-hud p { margin:8px 0 15px; line-height:1.55; }
+.nocturne .sky-hud .hud-head { color:#bed2e9; font-size:13px; }
+.nocturne .sky-hud .hud-actions button { height:39px; }
+.nocturne .sky-hud .hud-actions button:hover { background:#dae0f21c; }
+.nocturne .sky-hud .open-ribbon {
+  display:flex; align-items:center; gap:7px; margin:12px 0 0; padding:6px 0 0; width:100%; min-height:32px;
+  color:var(--gold); font-size:14px;
+}
+.nocturne .sky-hud .open-ribbon:hover { color:white; }
+.nocturne .sky-hud small { color:#b1c1d6; margin-top:10px; }
+.nocturne .ribbon-head, .nocturne .ribbon-times, .nocturne .ribbon-footer, .nocturne .walk-points {
+  display:flex; gap:8px; align-items:center; justify-content:space-between;
+}
+.nocturne .ribbon-head b { font-size:14px; font-weight:500; color:#f7e5cc; }
+.nocturne .ribbon-head button { width:33px; height:33px; border-radius:50%; background:#edf2ff0b; color:#cdd6e4; }
+.nocturne .ribbon-head button:hover { background:#edf2ff1c; }
+.nocturne .time-ribbon,.nocturne .walk-strip { padding:8px 0; border-top:1px solid var(--sky-line); animation:arrive .36s ease-out; }
+.nocturne .walk-strip { border:0; border-bottom:1px solid var(--sky-line); margin:-6px 0 12px; padding-top:0; }
+.nocturne .walk-strip p { font-size:13px; margin-bottom:3px; color:var(--silver); }
+.nocturne .walk-points { gap:5px; flex-wrap:wrap; margin-top:6px; }
+.nocturne .walk-points button { flex:1; gap:3px; flex-direction:column; min-width:50px; font-size:13px; color:#e6e9f0; min-height:43px; }
+.nocturne .walk-points button[aria-pressed=true] { color:var(--gold); }
+.nocturne .walk-points button[aria-pressed=true] svg { fill:#ffdba4; filter:drop-shadow(0 0 6px #f8d39996); }
+.nocturne .ribbon-plot { position:relative; margin:10px 6px 3px; height:72px; }
+.nocturne .ribbon-plot svg { width:100%; height:100%; display:block; border-radius:5px; overflow:hidden; }
+.nocturne .ribbon-plot input {
+  width:calc(100% + 16px); height:100%; appearance:none; margin:0; position:absolute; inset:0 -8px;
+  background:transparent; border:none; cursor:ew-resize; touch-action:none; padding:0;
+}
+.nocturne .ribbon-plot input::-webkit-slider-thumb { appearance:none; width:16px; height:30px; background:transparent; }
+.nocturne .ribbon-plot input::-moz-range-thumb { width:16px; height:30px; border:0; background:transparent; }
+.nocturne .ribbon-plot input:focus-visible { outline:2px solid #ffdc9e; outline-offset:3px; }
+.nocturne .plot-datum {
+  position:absolute; width:10px; height:10px; background:#fff5dd; border:2px solid #edbb76;
+  box-shadow:0 0 8px #ffc579; border-radius:50%; transform:translate(-50%,-50%);
+}
+.nocturne .ribbon-times,.nocturne .ribbon-footer { color:#b1c0d4; font-size:12px; }
+.nocturne .ribbon-times { font-family:ui-monospace, monospace; }
+.nocturne .ribbon-times time:nth-child(2) { color:#ffdb9f; }
+.nocturne .ribbon-footer { margin-top:2px; }
+.nocturne .ribbon-footer button { color:#ffdc9e; font-size:13px; min-height:32px; }
+.nocturne .sky-hud[data-tracking=true] { border-color:#f8d6a676; }
+.nocturne .sky-notice { max-width:88%; width:max-content; font-size:14px; color:#f5e4c8; }
+.nocturne .atlas-dialog, .atlas-dialog.login-card { border-color:#dfd3c04d; background:#0d1627fc; }
+.nocturne .atlas-dialog h2, .atlas-dialog.login-card h1 { font-family:var(--display); color:var(--linen); }
+.nocturne .atlas-dialog p { font-size:15px; line-height:1.7; }
+.nocturne .atlas-dialog .atlas-results button:hover { background:#f4d19d12; }
+@media (min-width:1001px) and (max-height:750px) {
+  .nocturne .hero-body h1 { font-size:clamp(54px,5vw,78px); margin-block:18px; }
+  .nocturne .hero-body h1.long { font-size:clamp(36px,4vw,60px); }
+  .nocturne .hero-facts { margin:25px 0; }
+  .nocturne .cover-notes { margin-top:14px; }
+  .nocturne .hero-tools,.nocturne .hero-step,.nocturne .scene-switch { bottom:25px; }
+}
+@media (min-aspect-ratio: 19/10) {
+  .nocturne .alpine .pano img { object-fit:fill; }
+}
+@media (max-width:1120px) {
+  .nocturne { --gutter:4.5vw; }
+  .nocturne .hero-tools span { position:absolute; bottom:49px; right:0; width:max-content; margin-right:0; }
+  .nocturne .atlas-bar nav { gap:20px; }
+  .nocturne .hero-facts { gap:21px; }
+  .nocturne .hero-facts>div+div { padding-left:21px; }
+  .nocturne .atlas-body { width:91%; }
+  .nocturne .hero-body { max-width:61%; }
+  .nocturne .atlas-actions button { padding-inline:19px; font-size:15px; }
+}
+@media (max-width:970px) {
+  .nocturne .atlas-bar nav { display:none; }
+  .nocturne .atlas-bar .brand span { font-size:16px; }
+  .nocturne .hero-body { max-width:68%; }
+  .nocturne .hero-body h1 { font-size:clamp(40px,5.95vw,62px); }
+  .nocturne .sky-hud { width:min(410px,48vw); }
+  .nocturne .guide-grid .guide-item { border-bottom:1px solid var(--sky-line); }
+}
+@media (max-width:850px) {
+  .nocturne .sky-hud { width:min(440px,93%); }
+}
+/* A phone sees the observatory above the typography, not behind it. */
+@media (max-width:760px), (max-aspect-ratio:1/1) {
+  .nocturne { --gutter:5.5vw; }
+  .nocturne .atlas-bar { height:71px;gap:7px; }
+  .nocturne .atlas-bar .brand {gap:8px; }
+  .nocturne .atlas-bar .brand span { font-size:clamp(14px,3.8vw,17px); letter-spacing:.02em; }
+  .nocturne .atlas-bar .brand small { font-size:11px; letter-spacing:.27em; }
+  .nocturne .atlas-bar .brand svg { width:32px; height:32px; }
+  .nocturne .atlas-bar>div { gap:13px; }
+  .nocturne .atlas-bar .login-trigger { min-height:36px; padding:5px 12px; font-size:13px; gap:6px; }
+  .nocturne .atlas-hero:not(.immersive) { align-items:end; min-height:745px; height:100svh; max-height:1080px; }
+  .nocturne.member-atlas .atlas-hero:not(.immersive) { min-height:680px; height:calc(100svh - 115px); }
+  .nocturne .alpine .pano { height:61%; top:8%; mask-image:linear-gradient(transparent 0%,#000 12%,#000 66%,transparent 96%); }
+  .nocturne .alpine .pano img { object-position:87% 40%; }
+  .nocturne .alpine .pano i {left:15%;width:116%;top:21%;height:54%;}
+  .nocturne .alpine .orbit-sphere, .nocturne .alpine.fallback::before { mask-image:linear-gradient(#000 21%,#000a 28%,transparent 35%); }
+  .nocturne .alpine canvas:last-child { mask-image:linear-gradient(#000 29%,transparent 34%); }
+  .nocturne .orbital-shade { background:linear-gradient(0deg,var(--night) 0%,#050914d9 29%,#05091622 52%,transparent 61%); }
+  .nocturne .hero-body { margin:0 var(--gutter) 86px; width:calc(100% - var(--gutter) * 2); max-width:none; }
+  .nocturne .hero-body h1 { font-size:clamp(37px,10.4vw,65px); margin:15px 0 13px; letter-spacing:.026em; }
+  .nocturne .hero-body h1.long { font-size:clamp(26px,7.65vw,53px); }
+  .nocturne:lang(en) .hero-body h1 { font-size:clamp(42px,12.5vw,75px); }
+  .nocturne:lang(en) .hero-body h1.long { font-size:clamp(28px,8.7vw,55px); }
+  .nocturne .atlas-kicker { font-size:12px; gap:10px; letter-spacing:.12em }
+  .nocturne .atlas-kicker i { width:23px; }
+  .nocturne .hero-peak { font-size:14px; gap:8px; letter-spacing:.03em; }
+  .nocturne .hero-peak svg { width:15px; }
+  .nocturne .hero-facts { gap:clamp(12px,4vw,25px); margin:22px 0 23px; }
+  .nocturne .hero-facts>div { gap:5px; }
+  .nocturne .hero-facts>div+div { padding-left:clamp(12px,4vw,25px); }
+  .nocturne .hero-facts span { font-size:12px; letter-spacing:0; }
+  .nocturne .hero-facts b,.nocturne .hero-facts .countdown { font-size:clamp(14px,3.9vw,19px); gap:4px; }
+  .nocturne .hero-facts small { font-size:12px; }
+  .nocturne .hero-facts svg {width:15px;}
+  .nocturne .atlas-actions {gap:10px; width:100%; max-width:415px; }
+  .nocturne .atlas-actions button { padding:0 12px; gap:7px; font-size:14px; min-height:48px; flex:1; white-space:nowrap; letter-spacing:0; }
+  .nocturne .atlas-actions button:last-child { flex:1.06; }
+  .nocturne .atlas-actions svg { width:17px; }
+  .nocturne .cover-notes { margin-top:13px; gap:14px; min-height:33px; }
+  .nocturne .cover-notes button { font-size:13px; }
+  .nocturne .hero-body .source-credit { font-size:12px; padding-left:14px; }
+  .nocturne .scene-switch { left:var(--gutter); top:calc(71px + 1.6svh); bottom:auto; transform:none; height:37px; padding:2px; }
+  .nocturne .scene-switch button { font-size:12px; padding-inline:10px; gap:5px; }
+  .nocturne .scene-switch svg { width:15px; }
+  .nocturne.member-atlas .scene-switch { top:15px; }
+  .nocturne .hero-tools,.nocturne .hero-step { bottom:calc(18px + env(safe-area-inset-bottom)); gap:6px; }
+  .nocturne .hero-tools span { bottom:auto; top:calc(-100svh + 171px); font-size:12px; display:none; }
+  .nocturne .hero-step button,.nocturne .hero-tools button { width:39px; height:39px; }
+  .nocturne .hero-step button:last-child { width:auto; padding:0 5px; font-size:13px; }
+  .nocturne .hero-tools button svg { width:17px; }
+  .nocturne.cinema .atlas-hero:not(.immersive) { height:100dvh; min-height:0; max-height:none; }
+  .nocturne.cinema .alpine .pano { height:100%; top:0; mask-image:none; }
+  .nocturne.cinema .alpine .pano img { object-position:88% 20%; }
+  .nocturne.cinema .alpine canvas { mask-image:linear-gradient(#000 30%,transparent 41%); }
+  .nocturne .atlas-body { width:89%; }
+  .nocturne .guide-intro { padding:25px 0; gap:13px; }
+  .nocturne .guide-intro b {font-size:20px; }
+  .nocturne .guide-intro span,.nocturne .atlas-note { font-size:14px; line-height:1.7; }
+  .nocturne .guide-intro>button { margin-left:41px; min-height:40px; }
+  .nocturne .year-switch button { padding:5px 11px; height:32px; font-size:14px; }
+  .nocturne .atlas-section h2 { font-size:clamp(24px,6.6vw,36px); margin-block:12px; }
+  .nocturne .event-index time,.nocturne .event-index .stream-rate { font-size:13px; }
+  .nocturne .event-index summary b { font-size:16px; }
+  .nocturne .season-rail { margin-top:21px; }
+  .nocturne .rail-legend { display:grid; gap:1px; }
+  .nocturne .rail-legend span {font-size:13px;}
+  .nocturne .rail-series { margin:14px 0 19px; }
+  .nocturne .rail-series button { gap:5px; padding-top:14px; height:160px; }
+  .nocturne .rail-series .phase { width:17px; height:17px; }
+  .nocturne .rail-series b, .nocturne .rail-series span { letter-spacing:0; font-size:12px; }
+  .nocturne .guide-grid .guide-item { padding:19px 9px; }
+  .nocturne .guide-grid .guide-item+.guide-item {border-left:0;}
+  .nocturne .guide-item span, .nocturne .event-list span { font-size:14px; line-height:1.67; }
+  .nocturne .stream-content p { font-size:15px; }
+  .nocturne .sky-hud { padding:14px 16px; max-height:49dvh; bottom:calc(9px + env(safe-area-inset-bottom)); }
+  .nocturne .sky-hud .hud-head {font-size:12px;}
+  .nocturne .sky-hud h2 {font-size:21px;}
+  .nocturne .sky-hud p {font-size:14px; line-height:1.45; margin:6px 0 9px;}
+  .nocturne .sky-hud small { font-size:12px; line-height:1.4; margin-top:7px; }
+  .nocturne .sky-hud .open-ribbon { margin-top:4px; }
+  .nocturne .sky-hud .hud-actions button { height:36px; min-width:0; }
+  .nocturne .camera-buttons { top:31%; gap:5px; }
+  .nocturne .camera-buttons button { width:38px; height:38px; }
+  .nocturne .camera-buttons button svg {width:18px;}
+  .nocturne .ribbon-plot { height:55px; margin-top:5px; }
+  .nocturne .time-ribbon { padding:3px 0 5px; }
+  .nocturne .sky-hud[data-mode=track] small { font-size:12px; }
+  .nocturne .sky-hud[data-mode=track] h2 { font-size:19px; }
+  .nocturne .sky-hud[data-mode=track]>p {font-size:13px; margin:3px 0 7px;}
+  .nocturne .walk-strip { margin-bottom:7px; padding-bottom:1px; }
+  .nocturne .walk-strip p { font-size:13px; }
+  .nocturne .heading-display small { font-size:12px; }
+  .nocturne .heading-display b { font-size:16px; }
+  .nocturne .sky-toolbar button:nth-child(3) { font-size:13px; }
+}
+@media (max-width:480px) {
+  .nocturne .hero-step button:last-child {padding:0 2px;}
+  .nocturne .hero-body h1 { white-space:nowrap; }
+  .nocturne:lang(en) .hero-body h1 { white-space:normal; }
+  .nocturne .hero-facts { gap:12px; }
+  .nocturne .hero-facts>div+div { padding-left:12px; }
+  .nocturne .hero-facts b,.nocturne .hero-facts .countdown { font-size:clamp(14px,3.7vw,18px); }
+  .nocturne .hero-facts span { font-size:12px; }
+  .nocturne .atlas-actions button { padding-inline:8px; font-size:14px; }
+  .nocturne:lang(en) .atlas-actions button { font-size:13px; }
+  .nocturne:lang(en) .atlas-actions button:last-child svg { display:none; }
+}
+@media (max-width:375px) {
+  .nocturne .atlas-bar .login-trigger svg, .nocturne .hero-facts svg {display:none;}
+  .nocturne .atlas-actions button { padding-inline:6px; min-height:45px; font-size:13px; }
+  .nocturne .hero-facts { gap:8px; }
+  .nocturne .hero-facts>div+div { padding-left:8px; }
+  .nocturne .hero-facts b,.nocturne .hero-facts .countdown {font-size:13px;}
+  .nocturne .hero-facts small {font-size:11px;}
+  .nocturne .hero-step button,.nocturne .hero-tools button { width:35px; height:35px; }
+  .nocturne .hero-step button:last-child { width:auto; font-size:12px; }
+  .nocturne .hero-tools,.nocturne .hero-step {gap:4px;}
+  .nocturne .hero-body h1 {font-size:10vw;}
+  .nocturne .cover-notes {gap:9px;}
+  .nocturne .hero-body .source-credit {padding-left:9px;}
+  .nocturne .rail-series {overflow-x:auto; grid-auto-columns:minmax(33px,1fr);}
+}
+@media (max-height:810px) and (orientation:portrait) {
+  .nocturne .camera-buttons { top:31%; gap:4px; }
+  .nocturne .camera-buttons button {width:34px;height:34px;}
+  .nocturne .sky-hud { max-height:47dvh; padding:10px 13px; }
+  .nocturne .sky-hud[data-mode=track] small,.nocturne .sky-hud[data-mode=walk] small { display:none; }
+}
+@media (max-height:690px) and (orientation:portrait) {
+  .nocturne .camera-buttons { top:33%; gap:2px; }
+  .nocturne .camera-buttons button {height:33px; width:33px;}
+  .nocturne .sky-hud { max-height:45dvh; }
+  .nocturne .sky-hud small {display:none;}
+  .nocturne .sky-hud[data-mode=track] .hud-actions {display:none;}
+  .nocturne .ribbon-plot {height:42px;}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .nocturne .sky-hud { width:35vw; max-height:calc(100dvh - 73px); left:3vw; bottom:7px; padding:10px; }
+  .nocturne .sky-hud h2 {font-size:18px;}
+  .nocturne .sky-hud p {font-size:13px;}
+  .nocturne .camera-buttons { top:calc(50% + 30px); gap:3px; }
+  .nocturne .camera-buttons button { width:32px; height:32px; }
+  .nocturne .sky-toolbar {top:9px;}
+  .nocturne .heading-display { right:4vw; text-align:right; top:8px; left:auto; }
+  .nocturne .heading-display small { font-size:11px; }
+  .nocturne .sky-hud small {display:none;}
+}
+@media (prefers-reduced-motion: reduce) {
+  html,body { scroll-behavior:auto; }
+  .nocturne *, .nocturne *::before, .nocturne *::after { animation:none!important; transition:none!important; }
+}
+
+
+/* A scaled entry flare must never become an inner scroll surface. */
+.nocturne .atlas-hero { overflow:clip; }
+.nocturne .atlas-hero.immersive { min-height:0; max-height:none; }
+.nocturne .art-note { display:none; }
+.nocturne .sky-hud h2 button:first-child { overflow-wrap:anywhere; }
+.nocturne .hero-facts > div > span:first-child { white-space:nowrap; }
+.nocturne .sky-toolbar button { text-overflow:ellipsis; }
+.nocturne .sky-toolbar button:nth-child(2) span { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+@media (max-width:760px), (max-aspect-ratio:1/1) {
+  .nocturne .art-note {
+    position:absolute; top:calc(81px + 1.6svh); right:var(--gutter); display:block;
+    color:#b0bdd4; font-size:12px; pointer-events:none; text-shadow:0 1px 5px #010611;
+  }
+  .nocturne.member-atlas .art-note { top:27px; }
+  .nocturne.cinema .art-note { display:none; }
+  .nocturne .hero-facts b, .nocturne .hero-facts .countdown { letter-spacing:-.02em; }
+  .nocturne .sky-hud .hud-head {min-height:18px;}
+}
+@media (max-width:445px) {
+  .nocturne .hero-facts { justify-content:space-between; gap:4px; }
+  .nocturne .hero-facts:not(:has(.countdown)) { justify-content:flex-start; gap:17px; }
+  .nocturne .hero-facts>div+div { padding-left:10px; }
+  .nocturne .sky-toolbar button:nth-child(2) { min-width:0; max-width:32%; }
+}
+@media (max-width:342px) {
+  .nocturne .hero-facts>div+div {padding-left:6px;}
+  .nocturne .hero-facts .countdown {font-size:12px; letter-spacing:-.04em;}
+  .nocturne .sky-toolbar button:nth-child(3) {padding-inline:5px; font-size:12px;}
+  .nocturne .sky-toolbar button:nth-child(3) svg {display:none;}
+}

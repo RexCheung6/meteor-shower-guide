@@ -1,15 +1,14 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import showersData from "../data/showers.json";
+import { detailPath, observingTarget, resolveShower, yearOf } from "../lib/showers";
+import { siteZone } from "../lib/zone";
 import { bestObservingWindow, formatDateTime } from "../lib/astro";
 import { useLocation } from "../context/LocationContext";
-import type { Shower } from "../types";
 import { localizedName, type Locale } from "../lib/locale";
 import { enableNotifications, notificationsEnabled } from "../lib/notifications";
 import { useState } from "react";
 
-const showers = showersData as Shower[];
 
 export default function ObservationModePage() {
   const { t } = useTranslation();
@@ -18,13 +17,8 @@ export default function ObservationModePage() {
   const current: Locale = locale === "en" ? "en" : "zh";
   const { location } = useLocation();
   const [notificationState, setNotificationState] = useState<"off" | "on" | "denied">(() => notificationsEnabled() ? "on" : "off");
-  const now = new Date();
-  const shower = useMemo(() => {
-    const requested = showers.find((item) => item.id === searchParams.get("shower"));
-    if (requested) return requested;
-    const active = showers.find((item) => now >= new Date(`${item.activeStart}T00:00:00`) && now <= new Date(`${item.activeEnd}T23:59:59`));
-    return active ?? showers.find((item) => new Date(item.peakUTC) > now) ?? showers[showers.length - 1];
-  }, [now, searchParams]);
+  const zone = siteZone(location);
+  const shower = resolveShower(searchParams.get("shower"), searchParams.get("year")) ?? observingTarget(Date.now());
   const visibility = useMemo(
     () => bestObservingWindow(shower, location.lat, location.lng, { bortle: location.bortleClass }),
     [location, shower]
@@ -37,14 +31,14 @@ export default function ObservationModePage() {
         <div>
           <p className="hero-eyebrow">{t("observationMode.eyebrow")}</p>
           <h1>{localizedName(shower.names, current)}</h1>
-          <p className="muted">{localizedName(location.name, current)} · Bortle {location.bortleClass}</p>
+          <p className="muted">{yearOf(shower)} · {localizedName(location.name, current)} · {zone} · Bortle {location.bortleClass}</p>
         </div>
-        <Link className="btn-ghost" to={`/${current}/showers/${shower.id}`}>{t("observationMode.backDetails")}</Link>
+        <Link className="btn-ghost" to={detailPath(shower, current)}>{t("observationMode.backDetails")}</Link>
       </section>
       <section className="observation-mode-grid">
         <div className="observation-mode-primary">
           <span className="mode-label">{t("observationMode.bestWindow")}</span>
-          <strong>{best ? formatDateTime(best.bestTime, current) : "—"}</strong>
+          <strong>{best ? formatDateTime(best.bestTime, current, zone) : "—"}</strong>
           <span className="muted">{best ? `${best.bestRadiantAlt}° · ${best.bestRate} ${t("shower.perHour")}` : t("shower.bestWindowNone")}</span>
         </div>
         <div className="mode-stat"><span>{t("observationMode.radiant")}</span><strong>{best ? `${best.bestRadiantAlt}°` : "—"}</strong></div>
