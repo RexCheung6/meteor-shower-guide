@@ -1,4 +1,36 @@
 export default {
+  atlas: {
+    firstPerson: "第一视角寻星",
+    calendar: "流星雨年历",
+    field: "寻星与天象指南",
+    mapRef: "模拟基准",
+    mapSample: "模拟时间取极大时刻、区间中点或当日正午，不代表本地最佳观测时间。",
+    noActive: "今晚暂无已收录的流星雨处于活跃期，可进入第一视角星图寻找恒星与行星。",
+    preview: "轨道预览",
+    previous: "上一场流星雨",
+    next: "下一场流星雨",
+    center: "回到目标",
+    pause: "暂停动效",
+    animate: "开启动效",
+    search: "搜索天体",
+    exit: "退出第一视角",
+    source: "流星雨历",
+    estimate: "当地观测建议为本站估算",
+    zhrHint: "ZHR 为理想暗空下的天顶每时率，不是实际可见数量。",
+    below: "目标在地平线以下。切换时间或地点再试。",
+    day: "白昼模拟。标记不等于肉眼可见，切勿直视太阳。",
+    twilight: "暮光或晨光较强，较暗的星可能看不见。",
+    low: "贴近地平线，注意山脊、建筑和薄雾遮挡。",
+    above: "面向标出的方位，从地平线向上量。手臂伸直，一拳约 10°。",
+    partial: "偏食",
+    annular: "环食",
+    total: "全食",
+    solar: "不可直视太阳。请使用符合 ISO 12312-2 的日食眼镜；望远镜需专用前置太阳滤镜。",
+    moon: "月球照亮比例",
+    planet: "行星",
+    star: "恒星",
+    radiant: "定位辐射点"
+  },
   common: {
     appName: "流星雨观测指南",
     tagline: "看得见、看得准的流星雨预报",
@@ -294,9 +326,9 @@ export default {
     emptySites: "还没有收藏观测点。地图或技巧页中可以收藏。"
   },
   calendar: {
-    addToCalendar: "加入日历",
-    eventSuffix: "观测",
-    description: "流星雨最佳观测时段，观测地点："
+    addToCalendar: "极大加入日历",
+    eventSuffix: "预报极大",
+    description: "全球极大预报，并非本地最佳观测时段。全天事件表示仅预报日期。"
   },
   observationMode: {
     eyebrow: "户外观测模式",

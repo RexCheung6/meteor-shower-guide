@@ -1,6 +1,8 @@
 import { Body, Constellation, Equator, Horizon, Illumination, MakeTime, Observer, SearchAltitude } from "astronomy-engine";
 import type { ObservingWindow, Shower, ShowerVisibility, RateTier } from "../types";
 import { rateAt, tierOf } from "./visibility";
+import { sampleInstant } from "./showers";
+import { siteDate, siteNoon, siteZone } from "./zone";
 
 const DARK_ALT = -12;
 const MIN_RADIANT_ALT = 10;
@@ -19,14 +21,14 @@ export function radiantAltitudeAt(date: Date, lat: number, lng: number, raDeg: n
 export function sunAltitudeAt(date: Date, lat: number, lng: number): number {
   const time = MakeTime(date);
   const observer = makeObserver(lat, lng);
-  const eq = Equator(Body.Sun, time, observer, false, false);
+  const eq = Equator(Body.Sun, time, observer, true, true);
   return Horizon(time, observer, eq.ra, eq.dec).altitude;
 }
 
 export function moonAltitudeAt(date: Date, lat: number, lng: number): number {
   const time = MakeTime(date);
   const observer = makeObserver(lat, lng);
-  const eq = Equator(Body.Moon, time, observer, false, false);
+  const eq = Equator(Body.Moon, time, observer, true, true);
   return Horizon(time, observer, eq.ra, eq.dec).altitude;
 }
 
@@ -47,18 +49,16 @@ export interface TwilightTimes {
 
 /**
  * Twilight for the local night that starts on `localDate`.
- * darkStart/darkEnd are the moments astronomical darkness (Sun < -12 deg)
+ * darkStart/darkEnd are the moments nautical darkness (Sun < -12 deg)
  * begins in the evening and ends at dawn.
  */
-export function nightTwilight(localDate: Date, lat: number, lng: number): TwilightTimes {
+export function nightTwilight(localDate: Date, lat: number, lng: number, zone = siteZone({ lat, lng })): TwilightTimes {
   const observer = makeObserver(lat, lng);
-  const noon = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate(), 12);
-  // Search forward from local noon so the rising crossings found belong to
-  // the dawn of the next calendar day (the night that starts on `localDate`).
-  const sunsetSearch = SearchAltitude(Body.Sun, observer, -1, MakeTime(noon), 1.5, -0.833);
-  const sunriseSearch = SearchAltitude(Body.Sun, observer, 1, MakeTime(noon), 1.5, -0.833);
-  const darkStartSearch = SearchAltitude(Body.Sun, observer, -1, MakeTime(noon), 1.5, DARK_ALT);
-  const darkEndSearch = SearchAltitude(Body.Sun, observer, 1, MakeTime(noon), 1.5, DARK_ALT);
+  const noon = MakeTime(siteNoon(localDate, zone));
+  const sunsetSearch = SearchAltitude(Body.Sun, observer, -1, noon, 1, -0.833);
+  const sunriseSearch = sunsetSearch && SearchAltitude(Body.Sun, observer, 1, sunsetSearch, 1, -0.833);
+  const darkStartSearch = SearchAltitude(Body.Sun, observer, -1, noon, 1, DARK_ALT);
+  const darkEndSearch = darkStartSearch && SearchAltitude(Body.Sun, observer, 1, darkStartSearch, 1, DARK_ALT);
   return {
     sunset: sunsetSearch ? sunsetSearch.date : null,
     sunrise: sunriseSearch ? sunriseSearch.date : null,
@@ -115,9 +115,10 @@ export function assessNight(
   lng: number,
   localDate: Date,
   bortle: number,
-  cloudPct?: number
+  cloudPct?: number,
+  zone = siteZone({ lat, lng })
 ): NightAssessment | null {
-  const tw = nightTwilight(localDate, lat, lng);
+  const tw = nightTwilight(localDate, lat, lng, zone);
   if (!tw.darkStart || !tw.darkEnd || tw.darkStart.getTime() >= tw.darkEnd.getTime()) return null;
   let best: { time: Date; alt: number; rate: number } | null = null;
   for (let t = tw.darkStart.getTime(); t < tw.darkEnd.getTime(); t += SAMPLE_MS) {
@@ -144,18 +145,6 @@ export function assessNight(
   };
 }
 
-function localDateFromISO(iso: string, timeZone?: string): Date {
-  const tz = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(new Date(iso));
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
-  return new Date(get("year"), get("month") - 1, get("day"));
-}
-
 export interface VisibilityOptions {
   bortle: number;
   cloudPct?: number;
@@ -166,21 +155,17 @@ export interface VisibilityOptions {
  * Evaluates the nights around the shower peak for a given observer.
  * Returns per-night assessments plus the best window and peak-time context.
  */
-export function bestObservingWindow(
-  shower: Shower,
-  lat: number,
-  lng: number,
-  opts: VisibilityOptions
-): ShowerVisibility {
-  const peakLocalDate = localDateFromISO(shower.peakUTC, opts.timeZone);
+export function bestObservingWindow(shower: Shower, lat: number, lng: number, opts: VisibilityOptions): ShowerVisibility {
+  const zone = opts.timeZone ?? siteZone({ lat, lng });
+  const peakTime = sampleInstant(shower);
+  const peakLocalDate = siteDate(peakTime, shower.precision === "date" ? "UTC" : zone);
   const windows: ObservingWindow[] = [];
   for (let offset = -1; offset <= 2; offset++) {
     const night = new Date(peakLocalDate.getFullYear(), peakLocalDate.getMonth(), peakLocalDate.getDate() + offset);
-    const assessed = assessNight(shower, lat, lng, night, opts.bortle, opts.cloudPct);
+    const assessed = assessNight(shower, lat, lng, night, opts.bortle, opts.cloudPct, zone);
     if (assessed) windows.push(assessed);
   }
   windows.sort((a, b) => b.bestRate - a.bestRate);
-  const peakTime = new Date(shower.peakUTC);
   return {
     windows,
     best: windows[0] ?? null,
@@ -199,6 +184,6 @@ export function formatDateTime(iso: string, locale: "zh" | "en", timeZone?: stri
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false
+    hourCycle: "h23"
   }).format(new Date(iso));
 }

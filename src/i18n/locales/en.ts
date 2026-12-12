@@ -1,4 +1,36 @@
 export default {
+  atlas: {
+    firstPerson: "Explore the sky",
+    calendar: "Shower calendar",
+    field: "Field guide",
+    mapRef: "Reference",
+    mapSample: "Simulation relative to the peak or midpoint of its range or date, not the best local time.",
+    noActive: "No listed shower is active tonight. Explore stars and planets in the sky view.",
+    preview: "Orbit preview",
+    previous: "Previous shower",
+    next: "Next shower",
+    center: "Recenter",
+    pause: "Pause effects",
+    animate: "Enable effects",
+    search: "Find objects",
+    exit: "Exit sky view",
+    source: "Calendar",
+    estimate: "Local estimates by this site",
+    zhrHint: "ZHR is the rate under ideal dark skies, not a count you can expect.",
+    below: "Below the horizon. Try another time or location.",
+    day: "Daylight simulation. Markers do not imply visibility. Never look directly at the Sun.",
+    twilight: "Twilight washes out fainter stars.",
+    low: "Low on the horizon. Hills, buildings or haze may block it.",
+    above: "Face the compass bearing and look up from the horizon. One fist at arm’s length spans about 10°.",
+    partial: "Partial",
+    annular: "Annular",
+    total: "Total",
+    solar: "Never look directly at the Sun. Use ISO 12312-2 eclipse viewers. Optics need dedicated front-mounted solar filters.",
+    moon: "Moon illumination",
+    planet: "Planet",
+    star: "Star",
+    radiant: "Find radiant"
+  },
   common: {
     appName: "Meteor Shower Guide",
     tagline: "See meteors, on schedule",
@@ -294,9 +326,9 @@ export default {
     emptySites: "No sites saved yet. Save one from the map or tips page."
   },
   calendar: {
-    addToCalendar: "Add to calendar",
-    eventSuffix: "observing",
-    description: "Best meteor-shower observing window. Observing location: "
+    addToCalendar: "Add global peak",
+    eventSuffix: "forecast peak",
+    description: "Global predicted peak, not a local viewing window. All-day entries indicate date-only forecasts."
   },
   observationMode: {
     eyebrow: "Outdoor observing mode",

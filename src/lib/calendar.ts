@@ -1,33 +1,71 @@
+import type { Shower } from "../types";
+import { eventKey, peakEnd } from "./showers";
+
 function escapeICS(value: string): string {
-  return value.replace(/[\\;,]/g, (match) => `\\${match}`).replace(/\n/g, "\\n");
+  return value.replace(/[\\;,]/g, (match) => `\\${match}`).replace(/\r?\n/g, "\\n");
 }
 
 function icsDate(date: Date): string {
-  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  return date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
 }
 
-export function downloadICS({ title, start, description }: { title: string; start: Date; description: string }): void {
-  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
-  const body = [
+// RFC 5545 content lines are folded at 75 octets, not 75 Unicode characters.
+function fold(line: string) {
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  let folded = "";
+  for (const char of line) {
+    const size = encoder.encode(char).length;
+    if (bytes + size > 75) {
+      folded += "\r\n ";
+      bytes = 1;
+    }
+    folded += char;
+    bytes += size;
+  }
+  return folded;
+}
+
+type CalendarEvent = { shower: Shower; title: string; description: string };
+export function buildICS({ shower, title, description }: CalendarEvent): string {
+  const times =
+    shower.precision === "date"
+      ? [
+          `DTSTART;VALUE=DATE:${shower.peakUTC.replaceAll("-", "")}`,
+          `DTEND;VALUE=DATE:${icsDate(new Date(peakEnd(shower))).slice(0, 8)}`
+        ]
+      : [
+          `DTSTART:${icsDate(new Date(shower.peakUTC))}`,
+          ...(shower.peakEndUTC ? [`DTEND:${icsDate(new Date(shower.peakEndUTC))}`] : [])
+        ];
+  return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Meteor Shower Guide//EN",
     "BEGIN:VEVENT",
-    `UID:${crypto.randomUUID?.() ?? `${start.getTime()}@meteor-shower-guide`}`,
+    `UID:${eventKey(shower)}@meteor-shower-guide`,
     `DTSTAMP:${icsDate(new Date())}`,
-    `DTSTART:${icsDate(start)}`,
-    `DTEND:${icsDate(end)}`,
+    ...times,
+    "TRANSP:TRANSPARENT",
     `SUMMARY:${escapeICS(title)}`,
     `DESCRIPTION:${escapeICS(description)}`,
     "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
-  const blob = new Blob([`${body}\r\n`], { type: "text/calendar;charset=utf-8" });
+    "END:VCALENDAR",
+    ""
+  ]
+    .map(fold)
+    .join("\r\n");
+}
+
+export function downloadICS(event: CalendarEvent): void {
+  const blob = new Blob([buildICS(event)], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${title.replace(/[^a-z0-9\u4e00-\u9fff]+/gi, "-").replace(/^-|-$/g, "") || "meteor-shower"}.ics`;
+  link.download = `${eventKey(event.shower).replace(":", "-")}.ics`;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-

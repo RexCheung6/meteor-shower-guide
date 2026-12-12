@@ -1,0 +1,238 @@
+/* Nocturne: the cover is art; only the ground dome is a positional chart. */
+:root {
+  --night:#060a13;
+  --linen:#fff4df;
+  --gold:#f9d098;
+  --silver:#b6c4d8;
+  --display: "Iowan Old Style", "Baskerville", Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, serif;
+  --bg:var(--night);
+  --text:#f0f2f7;
+  --accent:var(--gold);
+  --sky-line:#b0c7ea2f;
+}
+.nocturne {
+  --gutter:max(6.6vw,calc((100vw - 1460px) / 2));
+  background:radial-gradient(ellipse 76% 37% at 22% 40%, #0d1728, transparent);
+}
+.nocturne button:focus-visible, .nocturne summary:focus-visible, .nocturne a:focus-visible, .atlas-dialog button:focus-visible {
+  outline:2px solid var(--gold); outline-offset:4px;
+}
+.nocturne .atlas-bar {
+  padding-inline:var(--gutter);
+  height:clamp(80px,11svh,108px);
+  background:linear-gradient(#0408149e,transparent);
+}
+.nocturne .atlas-bar::after {
+  content:""; position:absolute; left:var(--gutter); right:var(--gutter); bottom:0;
+  height:1px; background:linear-gradient(90deg,#e9e6db52,#adc2d31a,#e9e6db49);
+}
+.nocturne .brand .nocturne-mark, .nocturne-mark {
+  color:var(--gold); filter:drop-shadow(0 1px 10px #f4be7c38);
+}
+.nocturne .brand span { display:grid; gap:4px; line-height:1.1; font-weight:560; letter-spacing:.055em; }
+.nocturne .brand small {
+  font:normal 12px/1.1 var(--display); letter-spacing:.32em; color:#dfc8a6;
+}
+.nocturne .atlas-bar nav { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; }
+.nocturne .atlas-bar nav button { position:relative; letter-spacing:.06em; }
+.nocturne .atlas-bar nav button::after {
+  content:""; inset:auto 0 0; height:1px; position:absolute; background:var(--gold);
+  transform:scaleX(0); transform-origin:0 0; transition:transform .42s;
+}
+.nocturne .atlas-bar nav button:hover::after { transform:none; }
+.nocturne .atlas-bar .login-trigger { background:#121c3038; border-color:#d5dcee52; min-height:39px; padding:6px 17px; }
+.nocturne .atlas-bar .login-trigger:hover { background:#ebd8ae22; }
+.nocturne .atlas-hero { background:var(--night); min-height:680px; max-height:1320px; }
+.nocturne .sky-scene.alpine {
+  background:linear-gradient(180deg,#000215,#050810 55%,var(--night));
+  isolation:isolate;
+}
+.alpine .pano {
+  position:absolute; left:0; right:0; top:4%; height:98%; pointer-events:none;
+  animation:pano-launch 2.8s cubic-bezier(.12,.58,.08,1) both;
+  mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent 100%);
+}
+.alpine .pano img {
+  width:100%; height:100%; display:block; object-fit:cover; object-position:84% 16%;
+  transform:translate3d(var(--pano-x,0%),var(--pano-y,0%),0) scale(1.038);
+}
+.alpine .pano i {
+  position:absolute; left:39%; top:19%; width:92%; height:54%; opacity:.46;
+  background:radial-gradient(ellipse closest-side at center, #f9955769, #d98c7b22 47%,transparent 99%);
+  mix-blend-mode:screen; transform-origin:80% 60%; animation:haze 15s ease-in-out infinite alternate;
+}
+.nocturne .alpine .orbit-sphere, .nocturne .alpine.fallback::before {
+  mix-blend-mode:screen;
+  mask-image:linear-gradient(#000 0%,#000 26%,#0009 38%,transparent 46%);
+}
+.nocturne .alpine.fallback::before { z-index:1; }
+.nocturne .alpine.fallback::after { display:none; }
+.nocturne .alpine canvas:last-child {
+  mask-image:linear-gradient(#000 0%,#000 38%,transparent 46%);
+}
+.nocturne .orbital-shade {
+  background:linear-gradient(90deg,#020611a6 0%,#0307136b 32%,transparent 64%),
+    linear-gradient(0deg,#050916e8,transparent 22%);
+}
+.nocturne .veil {
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 70% 24%,transparent 16%,#f7c29b35 50%,#040914 78%);
+  animation:sceneshift .95s cubic-bezier(.15,.62,.1,1) both; opacity:0;
+}
+@keyframes sceneshift { from {opacity:1; transform:scale(.8)} to {opacity:0; transform:scale(1.5)} }
+@keyframes pano-launch { from { transform:scale(1.12); filter:brightness(.67) } to { transform:none; filter:none } }
+@keyframes haze { to { opacity:.95; transform:translate(-5%,2%) scale(1.3,.77) } }
+@keyframes print { 0% { opacity:0; transform:translate3d(0,26px,0); filter:blur(9px); } 100% { opacity:1; transform:none; filter:none } }
+.nocturne .hero-body {
+  margin-top:1vh; max-width:58%; width:fit-content;
+  text-shadow:0 2px 20px #0008; animation:none;
+}
+.nocturne .hero-body > * { animation:print .9s cubic-bezier(.18,.78,.22,1) backwards; }
+.nocturne .hero-body > :nth-child(2) { animation-delay:.06s }
+.nocturne .hero-body > :nth-child(3) { animation-delay:.13s }
+.nocturne .hero-body > :nth-child(4) { animation-delay:.19s }
+.nocturne .hero-body > :nth-child(5) { animation-delay:.26s }
+.nocturne .hero-body > :nth-child(6) { animation-delay:.32s }
+.nocturne .atlas-kicker { color:var(--gold); font-weight:440; font-size:13px; letter-spacing:.2em; }
+.nocturne .atlas-kicker i {
+  background:var(--gold); width:35px; height:1px; border-radius:0; position:relative;
+  box-shadow:0 0 10px #ffc87c55; animation:none;
+}
+.nocturne .atlas-kicker i::after {
+  content:""; position:absolute; right:0; top:-3px; width:7px; height:7px;
+  background:var(--gold); transform:rotate(45deg); box-shadow:0 0 10px #ffc87c; animation:brilliance 3s ease-in-out infinite alternate;
+}
+@keyframes brilliance { to { box-shadow:0 0 20px 3px #ffd6958c; transform:rotate(135deg) } }
+.nocturne .hero-body h1 {
+  color:#fff6e9; margin:clamp(20px,3vh,36px) 0 22px;
+  font:400 clamp(54px,5.75vw,108px)/1.23 var(--display);
+  letter-spacing:.035em; margin-inline-start:-.04em; -webkit-text-fill-color:initial;
+  background:none; text-shadow:0 5px 35px #0008;
+}
+.nocturne .hero-body h1.long { font-size:clamp(38px,4.18vw,78px); }
+.nocturne:lang(en) .hero-body h1 {font-size:clamp(70px,8vw,145px); letter-spacing:-.045em; line-height:1.05;}
+.nocturne:lang(en) .hero-body h1.long {font-size:clamp(42px,5vw,92px);line-height:1.07}
+.nocturne .hero-peak {
+  display:flex; align-items:center; gap:11px; color:#e1e4f0;
+  font-weight:400; font-size:clamp(16px,1.32vw,19px); line-height:1.45;
+  font-family:inherit; letter-spacing:.06em;
+}
+.nocturne .hero-peak svg { color:#dcc7ac }
+.nocturne .hero-facts { margin:clamp(25px,4.5vh,46px) 0; gap:clamp(24px,2.5vw,38px); }
+.nocturne .hero-facts>div+div { border-left:1px solid #cececd52; padding-left:clamp(24px,2.5vw,38px); }
+.nocturne .hero-facts>div { gap:7px; }
+.nocturne .hero-facts span { color:#c2ccdb; font-size:14px; font-weight:400; }
+.nocturne .hero-facts b, .nocturne .hero-facts .countdown {
+  display:flex; align-items:center; gap:6px;
+  color:#f5f2ef; font-size:clamp(18px,1.54vw,25px); font-weight:460; line-height:1.3;
+}
+.nocturne .hero-facts small { font-size:13px; color:#dfdfdf; }
+.nocturne .hero-facts .countdown { color:var(--gold);white-space:nowrap }
+.nocturne .phase { color:#ffe8c4; filter:drop-shadow(0 0 7px #ffdeaa45) }
+.nocturne .atlas-actions { flex-wrap:nowrap; gap:16px; }
+.nocturne .atlas-actions button {
+  padding-inline:25px; min-height:53px; font-size:16px; letter-spacing:.03em;
+  background:#0d162a69; border-color:#dfddd866; transition:transform .24s,background .3s;
+}
+.nocturne .atlas-actions button:hover { transform:translateY(-2px); background:#ffffff21; }
+.nocturne .atlas-actions .primary-sky {
+  background:linear-gradient(115deg,#ffedcc,#f5cb94); border-color:#ffedcc;
+  color:#201b17; font-weight:600; box-shadow:0 5px 40px #f4ab531c;
+}
+.nocturne .atlas-actions .primary-sky:hover { background:#fff1db; color:#231f1c; }
+.nocturne .cover-notes { display:flex; gap:19px; margin-top:24px; align-items:center; pointer-events:auto; width:fit-content; }
+.nocturne .cover-notes button { color:#e9d2b7; font-size:14px; letter-spacing:.02em; min-height:32px; }
+.nocturne .cover-notes button:hover { color:white; }
+.nocturne .hero-body .source-credit { margin:0; color:#b6c0cf; border-left:1px solid #cfc9c551; padding-left:20px; }
+.nocturne .hero-tools, .nocturne .hero-step, .nocturne .scene-switch {
+  bottom:clamp(27px,5svh,62px); gap:9px; height:43px;
+}
+.nocturne .hero-step button,.nocturne .hero-tools button,.nocturne .scene-switch {
+  box-shadow:0 3px 12px #01020929; border-color:#eff1ed47; background:#080e197d;
+}
+.nocturne .hero-step button:last-child { background:none; box-shadow:none; color:#e0e1e5; }
+.nocturne .hero-tools span { font-size:12px; color:#c6cede; }
+.nocturne .scene-switch {
+  display:flex; align-items:center; position:absolute; left:50%; transform:translateX(-50%); padding:3px;
+  backdrop-filter:blur(16px); border:1px solid #eff1ed47; border-radius:30px; gap:0;
+}
+.nocturne .scene-switch button { font-size:14px; gap:8px; padding:0 16px; height:100%; border-radius:30px; color:#cad0df; }
+.nocturne .scene-switch button[aria-pressed=true] { color:var(--linen); background:#fff0ce26; box-shadow:inset 0 0 10px #fff5d307; }
+.nocturne.cinema .atlas-hero { position:fixed; inset:0; z-index:105; width:100%; height:100dvh; max-height:none; min-height:0; }
+.nocturne.cinema .sky-scene { touch-action:none; }
+.nocturne.cinema :is(.hero-body,.hero-tools,.hero-step,.scene-switch,.orbital-shade,.atlas-bar) { visibility:hidden; }
+.nocturne button.cinema-close {
+  position:absolute; right:4vw; top:calc(3vh + env(safe-area-inset-top));
+  color:white; background:#070d1a80; border:1px solid #e1e6fe60; border-radius:50%; width:43px; height:43px;
+}
+.nocturne .atlas-body { width:min(1150px,86.8%); }
+.nocturne .guide-intro { padding:40px 0; border-top:0; }
+.nocturne .guide-intro > div > svg, .nocturne .stream-code, .nocturne .event-index summary svg, .nocturne .guide-item b svg { color:var(--gold); }
+.nocturne .guide-intro b { font:500 clamp(20px,1.8vw,30px)/1.45 var(--display); color:var(--linen); }
+.nocturne .guide-intro span { font-size:16px; margin-top:7px; }
+.nocturne .guide-intro > button { min-height:44px; border-color:#d2b69170; }
+.nocturne .atlas-section h2 { color:var(--linen); margin:14px 0; font-family:var(--display); font-weight:420; letter-spacing:.025em; }
+.nocturne .atlas-section h3 { color:var(--linen); font-family:var(--display); font-weight:470; }
+.nocturne .year-switch button { height:37px; }
+.nocturne .year-switch button[aria-pressed=true], .nocturne .camera-buttons button[aria-pressed=true] { background:#f5d4a5; color:#181922; }
+.nocturne .event-index details { scroll-margin-top:90px; }
+.nocturne .event-index details[open] { background:linear-gradient(90deg,#f4c2850e,transparent); }
+.nocturne .stream-rate i { background:linear-gradient(90deg,#acbbd6,#ffe4b4); }
+.nocturne .event-index summary:hover { background:#bbd2ff09; }
+.nocturne .stream-content p { font-size:16px; }
+.nocturne .stream-content button { min-height:39px; }
+.nocturne .stream-content button:hover, .nocturne .guide-intro > button:hover { color:var(--gold); border-color:#f0d7b4b0; }
+.nocturne .season-rail { margin-top:31px; }
+.nocturne .rail-legend { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.nocturne .rail-legend b { color:#e7ecf7; font-size:16px; font-weight:500; }
+.nocturne .rail-legend span { font-size:14px; color:var(--silver); }
+.nocturne .rail-series {
+  display:grid; grid-auto-flow:column; grid-auto-columns:1fr; margin:20px 0 25px;
+  background:repeating-linear-gradient(to top,transparent 0,transparent 36px,#e0e6ff12 37px,transparent 38px),
+  linear-gradient(#080e1930,#1721377a);
+  border-block:1px solid var(--sky-line);
+}
+.nocturne .rail-series button {
+  position:relative; display:flex; gap:5px; flex-direction:column; height:180px; justify-content:flex-start;
+  padding:16px 0 10px; letter-spacing:.04em; transition:background .3s;
+}
+.nocturne .rail-series button+button { border-left:1px solid #deedfe11; }
+.nocturne .rail-series button:hover, .nocturne .rail-series button[data-highlight=true] { background:#ffd28d0f; }
+.nocturne .rail-series .phase { width:23px; height:23px; transition:transform .4s; }
+.nocturne .rail-series button:hover .phase { transform:scale(1.22); }
+.nocturne .rail-series b { font:500 14px ui-monospace, monospace; letter-spacing:.14em; color:#c0cde3; }
+.nocturne .rail-series span { color:#bac4d6; font-size:13px; }
+.nocturne .rail-series i {
+  width:3px; background:linear-gradient(transparent,#8ab3ed); margin-top:auto; position:relative; margin-bottom:6px;
+  box-shadow:0 0 11px #7eb6f744; border-radius:4px; transform-origin:bottom;
+}
+.nocturne .rail-series i::before {
+  content:""; width:6px; height:6px; position:absolute; top:-2px; left:-1.5px;
+  background:#c5defc; box-shadow:0 0 10px #9ec9ff; border-radius:50%;
+}
+.nocturne .rail-series button:is(:hover,[data-highlight=true]) i { background:linear-gradient(transparent,#f4c685) }
+.nocturne .rail-series button:is(:hover,[data-highlight=true]) i::before { background:#ffdfa8; box-shadow:0 0 14px #ffcd80; }
+.nocturne .rail-series button:is(:hover,[data-highlight=true]) b { color:var(--gold) }
+.nocturne .guide-grid { gap:0; border-block:1px solid var(--sky-line); margin-top:30px; }
+.nocturne .guide-grid .guide-item { position:relative; overflow:hidden; padding:23px; border:0; border-radius:0;
+  background:linear-gradient(#0d172977,#07101a00), url(/atlas/deep-sky.webp) left top/780px auto;
+  transition:transform .46s, box-shadow .46s;
+}
+.nocturne .guide-item:nth-child(2) { background-position:20% 10%; }
+.nocturne .guide-item:nth-child(3) { background-position:60% 0; }
+.nocturne .guide-item:nth-child(4) { background-position:90% 4%; }
+.nocturne .guide-grid .guide-item+.guide-item { border-left:1px solid var(--sky-line); }
+.nocturne .guide-item:hover { box-shadow:inset 0 0 70px #829dd61f; }
+.nocturne .guide-item>svg { transition:transform 1.2s; }
+.nocturne .guide-item:hover>svg { transform:scale(1.12); }
+.nocturne .guide-item:hover polyline { stroke:#ffdea6; stroke-dasharray:500; animation:ink 1.9s; }
+.nocturne .guide-item span, .nocturne .event-list span { font-size:15px; line-height:1.75; color:#c4d0e1; }
+.nocturne .guide-item span { text-shadow:0 1px 4px #000; }
+.nocturne .event-list> :is(button,a)>svg { color:var(--gold); }
+.nocturne .sky-credits .back-sky { display:flex; flex-direction:column; margin:16px auto 32px; font-size:14px; color:var(--linen); }
+@keyframes ink { from { stroke-dashoffset:500 } to { stroke-dashoffset:0 } }
+@supports (animation-timeline: view()) {
+  .nocturne .rail-series i, .nocturne .guide-item>svg { animation:reveal-object linear both; animation-timeline:view(); animation-range:entry 0% entry 90%;}
+  @keyframes reveal-object { from {scale:.8;opacity:.2} to {scale:1;opacity:1} }
+}
+

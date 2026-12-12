@@ -1,5 +1,5 @@
-import showersData from "../data/showers.json";
-import type { Shower } from "../types";
+import { editions, eventKey } from "./showers";
+import { getSavedLocale } from "./locale";
 
 const ENABLED_KEY = "mss.notificationsEnabled";
 const LAST_NOTICE_KEY = "mss.lastMeteorNotice";
@@ -22,13 +22,20 @@ export function disableNotifications(): void {
 export function maybeNotifyUpcomingShower(): void {
   if (!notificationsEnabled() || !("Notification" in window) || Notification.permission !== "granted") return;
   const now = Date.now();
-  const next = (showersData as Shower[]).map((shower) => ({ shower, time: new Date(shower.peakUTC).getTime() }))
-    .filter((item) => item.time > now && item.time - now <= 48 * 60 * 60 * 1000)
-    .sort((a, b) => a.time - b.time)[0];
+  const next = editions.find((s) => {
+    // A civil date does not imply an exact 48-hour reminder.
+    const dt = Date.parse(s.peakUTC) - now;
+    return s.precision !== "date" && dt > 0 && dt <= 48 * 3_600_000;
+  });
   if (!next) return;
-  const noticeKey = `${next.shower.id}:${new Date(next.time).toISOString().slice(0, 10)}`;
+  const noticeKey = eventKey(next);
   if (localStorage.getItem(LAST_NOTICE_KEY) === noticeKey) return;
-  new Notification("Meteor Shower Guide", { body: `${next.shower.names.en} peaks within 48 hours. Check the cloud forecast before heading out.` });
+  if (getSavedLocale() === "zh") {
+    new Notification("流星雨观测指南", { body: `${next.names.zh}预计在 48 小时内迎来极大。出发前请查看云量。` });
+  } else {
+    new Notification("Meteor Shower Guide", {
+      body: `${next.names.en} may peak within 48 hours. Check cloud cover before heading out.`
+    });
+  }
   localStorage.setItem(LAST_NOTICE_KEY, noticeKey);
 }
-

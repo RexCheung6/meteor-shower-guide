@@ -9,8 +9,13 @@ export interface Shower {
   /** Active period, inclusive ISO dates YYYY-MM-DD */
   activeStart: string;
   activeEnd: string;
-  /** Peak instant in UTC */
+  /** UTC instant or range start, except date-only maxima (YYYY-MM-DD). */
   peakUTC: string;
+  peakEndUTC?: string;
+  precision?: "timed" | "approximate" | "range" | "date";
+  zhrPlus?: boolean;
+  code?: string;
+  sourcePage?: number;
   /** Radiant position. ra is in degrees (IMO style), dec in degrees. */
   radiant: { ra: number; dec: number };
   zhr: number;

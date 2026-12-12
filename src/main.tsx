@@ -4,6 +4,9 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import "./i18n";
 import "./styles.css";
+import "./atlas.css";
+import "./nocturne.css";
+import "./instruments.css";
 
 registerSW({ immediate: true });
 

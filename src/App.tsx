@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
@@ -19,13 +19,17 @@ import { LocationProvider } from "./context/LocationContext";
 
 function LocaleGate() {
   const { locale } = useParams();
+  const route = useLocation();
   const { i18n } = useTranslation();
   const current: Locale = locale === "en" ? "en" : "zh";
   useEffect(() => {
     if (i18n.language !== current) void i18n.changeLanguage(current);
   }, [current, i18n]);
   if (!locale || !SUPPORTED_LOCALES.includes(locale as Locale)) return <Navigate to={`/${getSavedLocale()}`} replace />;
-  if (!isLoggedIn()) return <Navigate to={`/${current}/login`} replace />;
+  if (!isLoggedIn()) {
+    const next = route.pathname.slice(3) + route.search;
+    return <Navigate to={`/${current}/login`} state={{ next: next.length > 1 ? next : "" }} replace />;
+  }
   return <Layout />;
 }
 

@@ -6,11 +6,9 @@ export interface RatePoint {
   rate: number;
 }
 
-function fmtHour(date: Date): string {
-  return `${String(date.getHours()).padStart(2, "0")}:00`;
-}
-
-export default function RateChart({ points }: { points: RatePoint[] }) {
+export default function RateChart({ points, zone }: { points: RatePoint[]; zone: string }) {
+  const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const fmtHour = (date: Date) => formatter.format(date);
   const { t } = useTranslation();
   const W = 720;
   const H = 230;
