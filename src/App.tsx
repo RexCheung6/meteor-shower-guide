@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { useEffect, useLayoutEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Layout from "./components/Layout";
 import LoginPage from "./pages/LoginPage";
@@ -16,6 +16,17 @@ import ObservationLogPage from "./pages/ObservationLogPage";
 import { isLoggedIn } from "./auth";
 import { getSavedLocale, SUPPORTED_LOCALES, type Locale } from "./lib/locale";
 import { LocationProvider } from "./context/LocationContext";
+
+// BrowserRouter keeps the previous scroll offset on client-side navigation.
+// Even a repeat click on Home gets a new key. Preserve Back and anchor links.
+export function RouteTop() {
+  const { key, hash } = useLocation();
+  const action = useNavigationType();
+  useLayoutEffect(() => {
+    if (action !== "POP" && !hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [key, hash, action]);
+  return null;
+}
 
 function LocaleGate() {
   const { locale } = useParams();
@@ -37,6 +48,7 @@ export default function App() {
   return (
     <LocationProvider>
       <BrowserRouter>
+        <RouteTop />
         <Routes>
           <Route path="/" element={<Navigate to={`/${getSavedLocale()}`} replace />} />
           <Route path="/:locale/login" element={<LoginPage />} />

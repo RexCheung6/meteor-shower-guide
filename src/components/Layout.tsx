@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import Glyph from "./Glyph";
+import { NocturneMark } from "./Nocturne";
 import SourceCredit from "./SourceCredit";
 import { logout } from "../auth";
 import { pathWithLocale, setAppLocale, type Locale } from "../lib/locale";
@@ -77,9 +77,9 @@ export default function Layout() {
       <header className="site-header">
         <Link to={`/${current}`} className="brand">
           <span className="brand-icon" aria-hidden="true">
-            <Glyph icon="comet" size={28}/>
+            <NocturneMark/>
           </span>
-          <span className="brand-name">{t("common.appName")}</span>
+          <span className="brand-name">{t("common.appName")}<small>NOCTURNE</small></span>
         </Link>
         <nav className="main-nav" aria-label="main">
           {navItems.map((item) => (

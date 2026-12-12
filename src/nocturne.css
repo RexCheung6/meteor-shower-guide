@@ -236,3 +236,18 @@
   @keyframes reveal-object { from {scale:.8;opacity:.2} to {scale:1;opacity:1} }
 }
 
+/* Keep the same edition visible after sign-in and on the planning screens. */
+.site-header .brand .nocturne-mark { width: 33px; height: 33px; }
+.site-header .brand-name { display: grid; line-height: 1.15; gap: 3px; }
+.site-header .brand-name small {
+  color: #dfc8a6;
+  font: normal 10px/1 var(--display);
+  letter-spacing: .31em;
+}
+@media (max-width: 720px) {
+  .site-header .brand { min-width: 0; flex: 1; }
+  .site-header .brand-name { font-size: clamp(12px, 3.7vw, 15px); }
+  .site-header .brand .nocturne-mark { width: 27px; height: 27px; }
+  .site-header .header-actions { gap: 5px; }
+  .site-header .header-actions button { padding-inline: 9px; }
+}
