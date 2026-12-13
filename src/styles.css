@@ -1486,3 +1486,10 @@ textarea:focus {
     animation: none !important;
   }
 }
+
+.bj-gem h2 { color: var(--accent); text-wrap: balance; }
+.bj-gem > p { max-width: 72ch; line-height: 1.65; }
+.bj-gem details { border-top: 1px solid var(--card-border); padding-top: 14px; }
+.bj-gem summary { color: var(--accent-2); cursor: pointer; font-size: .92rem; }
+.bj-gem .table-scroll { max-width: 100%; }
+.bj-gem .compact td { white-space: nowrap; }

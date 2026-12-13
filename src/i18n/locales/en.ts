@@ -106,6 +106,20 @@ export default {
     observationVerdict: { good: "Worth going — plan your session", mid: "Possible — recheck before leaving", bad: "Mixed conditions — try another time or place" }
   },
   shower: {
+    beijingGem: {
+      label: "Beijing · 2026 Geminids · Our viewing guide",
+      night: "First choice: evening of 14 December to dawn on 15 December",
+      forecast: "The predicted peak is around 22:00 Beijing time on 14 December. You needn’t aim for that exact moment: the radiant continues to climb after midnight.",
+      advice: "Check cloud cover and find a dark spot with an open view. If clouds are forecast for the 14th, the night of 13–14 December is another option.",
+      imo: "IMO peak forecast",
+      planetarium: "Beijing Planetarium livestream notice (14 Dec, 21:00–24:00)",
+      model: "View geometric estimates, not a ranking of nights",
+      caveat: "Rows are ordered by evening date. All times are Beijing time. The model uses the same peak ZHR every night, adjusted for radiant altitude and light pollution. It omits changes in shower activity, moonlight and actual cloud cover. Equal estimates don’t mean equal counts.",
+      start: "Evening date",
+      sample: "Highest sampled radiant",
+      rate: "Model rate",
+      chart: "Night of 14–15 December · Hourly geometric estimates"
+    },
     activePeriod: "Active period",
     peakUtc: "Peak (UTC)",
     peakLocal: "Peak (local)",
