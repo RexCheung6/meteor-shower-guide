@@ -11,6 +11,7 @@ import type { DarkSite } from "../types";
 import { localizedName, type Locale } from "../lib/locale";
 import { climateKeyFor, hemisphereOf, isGbaLocation, latBandKey, nearestDarkSites, topDarkSites } from "../lib/cityAdvice";
 import { useLocation } from "../context/LocationContext";
+import BeijingGeminids2026 from "../components/BeijingGeminids2026";
 import RateChart from "../components/RateChart";
 import SearchableSelect from "../components/SearchableSelect";
 import FavoriteButton from "../components/FavoriteButton";
@@ -62,16 +63,22 @@ export default function ShowerDetailPage() {
     return bestObservingWindow(shower, location.lat, location.lng, { bortle: location.bortleClass });
   }, [shower, location]);
 
-  const bestNightDate = useMemo(() => {
-    if (!visibility?.best) return null;
-    const parts = visibility.best.nightLabel.split("-").map(Number);
+  const currentKey = siteOptions.find((o) => o.value.lat === location.lat && o.value.lng === location.lng)?.key ?? "";
+  const beijingGem = currentKey === "city:beijing" && shower?.id === "geminids" && yearOf(shower) === "2026";
+  const chartNight = beijingGem
+    ? visibility?.windows.find((night) => night.nightLabel === "2026-12-14")
+    : visibility?.best;
+
+  const chartDate = useMemo(() => {
+    if (!chartNight) return null;
+    const parts = chartNight.nightLabel.split("-").map(Number);
     return new Date(parts[0], parts[1] - 1, parts[2]);
-  }, [visibility]);
+  }, [chartNight]);
 
   const rateSeries = useMemo(() => {
-    if (!shower || !bestNightDate) return [];
-    return nightRateSeries(shower, location.lat, location.lng, bestNightDate, location.bortleClass);
-  }, [shower, bestNightDate, location]);
+    if (!shower || !chartDate) return [];
+    return nightRateSeries(shower, location.lat, location.lng, chartDate, location.bortleClass);
+  }, [shower, chartDate, location]);
 
   if (!shower) {
     return (
@@ -92,7 +99,6 @@ export default function ShowerDetailPage() {
   const citySites = nearestDarkSites(location, darkSites, 4, 60);
   const regionalSites = nearestDarkSites(location, darkSites, 6, 400).filter((item) => item.distanceKm > 60).slice(0, 4);
   const longHaul = topDarkSites(location, darkSites, 3);
-  const currentKey = siteOptions.find((o) => o.value.lat === location.lat && o.value.lng === location.lng)?.key ?? "";
 
   const geolocate = () => {
     if (!navigator.geolocation) {
@@ -249,65 +255,69 @@ export default function ShowerDetailPage() {
         {locateError && <p className="muted">{t("shower.locateFailed")}</p>}
       </section>
 
-      <section className="card">
-        <h2>{t("shower.bestWindow")} · {zone}</h2><p className="muted">{t("atlas.zhrHint")}</p>
-        {visibility?.best ? (
-          <div className="window-summary">
-            <div className="window-main">
-              <span className={tierClass(visibility.best.tier)}>{t(`shower.tier${capital(visibility.best.tier)}`)}</span>
-              <p className="window-label">
-                {t("shower.bestTime")}: <strong>{formatDateTime(visibility.best.bestTime, current,zone)}</strong>
-              </p>
-              <p className="window-label">
-                {t("shower.radiantAlt")}: <strong>{visibility.best.bestRadiantAlt}°</strong>
-              </p>
-              <p className="window-label">
-                {t("shower.expectedRate")}: <strong>{visibility.best.bestRate}</strong> {t("shower.perHour")}
-              </p>
-              <p className="window-label">
-                {t("shower.moonAtBest")}: {Math.round(visibility.best.moonIllumFraction * 100)}% ·{" "}
-                {visibility.best.moonUp ? t("shower.moonDown") : t("shower.moonUp")}
-              </p>
-            </div>
-            <div className="table-scroll">
-              <table className="data-table compact">
-                <thead>
-                  <tr>
-                    <th>{t("shower.perNight")}</th>
-                    <th>{t("shower.bestTime")}</th>
-                    <th>{t("shower.radiantAlt")}</th>
-                    <th>{t("shower.expectedRate")}</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibility.windows.map((w) => (
-                    <tr key={w.nightLabel} className={w.nightLabel === visibility.best?.nightLabel ? "row-best" : ""}>
-                      <td>{w.nightLabel}</td>
-                      <td>{formatDateTime(w.bestTime, current,zone)}</td>
-                      <td>{w.bestRadiantAlt}°</td>
-                      <td>{w.bestRate}</td>
-                      <td>
-                        <span className={tierClass(w.tier)}>{t(`shower.tier${capital(w.tier)}`)}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {rateSeries.length > 0 && (
-              <div className="chart-block">
-                <h3>{t("shower.hourlyChart")}</h3>
-                <RateChart points={rateSeries} zone={zone} />
+      {beijingGem ? (
+        <BeijingGeminids2026 nights={visibility?.windows ?? []} points={rateSeries} locale={current} zone={zone} />
+      ) : (
+        <section className="card">
+          <h2>{t("shower.bestWindow")} · {zone}</h2><p className="muted">{t("atlas.zhrHint")}</p>
+          {visibility?.best ? (
+            <div className="window-summary">
+              <div className="window-main">
+                <span className={tierClass(visibility.best.tier)}>{t(`shower.tier${capital(visibility.best.tier)}`)}</span>
+                <p className="window-label">
+                  {t("shower.bestTime")}: <strong>{formatDateTime(visibility.best.bestTime, current,zone)}</strong>
+                </p>
+                <p className="window-label">
+                  {t("shower.radiantAlt")}: <strong>{visibility.best.bestRadiantAlt}°</strong>
+                </p>
+                <p className="window-label">
+                  {t("shower.expectedRate")}: <strong>{visibility.best.bestRate}</strong> {t("shower.perHour")}
+                </p>
+                <p className="window-label">
+                  {t("shower.moonAtBest")}: {Math.round(visibility.best.moonIllumFraction * 100)}% ·{" "}
+                  {visibility.best.moonUp ? t("shower.moonDown") : t("shower.moonUp")}
+                </p>
               </div>
-            )}
-          </div>
-        ) : (
-          <p className="muted">
-            {t("shower.bestWindowNone")}
-          </p>
-        )}
-      </section>
+              <div className="table-scroll">
+                <table className="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>{t("shower.perNight")}</th>
+                      <th>{t("shower.bestTime")}</th>
+                      <th>{t("shower.radiantAlt")}</th>
+                      <th>{t("shower.expectedRate")}</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibility.windows.map((w) => (
+                      <tr key={w.nightLabel} className={w.nightLabel === visibility.best?.nightLabel ? "row-best" : ""}>
+                        <td>{w.nightLabel}</td>
+                        <td>{formatDateTime(w.bestTime, current,zone)}</td>
+                        <td>{w.bestRadiantAlt}°</td>
+                        <td>{w.bestRate}</td>
+                        <td>
+                          <span className={tierClass(w.tier)}>{t(`shower.tier${capital(w.tier)}`)}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {rateSeries.length > 0 && (
+                <div className="chart-block">
+                  <h3>{t("shower.hourlyChart")}</h3>
+                  <RateChart points={rateSeries} zone={zone} />
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="muted">
+              {t("shower.bestWindowNone")}
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="card">
         <h2>{t("map.title")}</h2>
